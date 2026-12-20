@@ -1,18 +1,18 @@
 # A course support chat that knows when to involve an educator
 
-This is a small TypeScript service for an online course team. A learner sends a support message with a course deadline, the service publishes it to a realtime channel, checks how much time is left, and flags urgent conversations for an educator. When the visitor leaves, it sends the transcript to the support inbox.
+This is a small TypeScript service for an online course team. A learner sends a support message with a course deadline; the service publishes it to a realtime channel, checks the remaining time, and marks urgent conversations for an educator. When the visitor leaves, it sends the transcript to the support inbox.
 
-The useful boundary here is the shared transport. Infrai gives you one key and one base URL for both realtime delivery and email, so the app keeps a single backend credential and the browser only gets a short-lived realtime token.
+The useful boundary here is the shared transport. Infrai uses one key and one base URL for both realtime delivery and email, so the application keeps one backend credential while the browser receives only a short-lived realtime token.
 
 ## The decision
 
-I looked at three shapes:
+I considered three shapes:
 
-- A hosted chat product like Intercom or Crisp: fast to get running, but course deadlines and educator routing still sit outside the conversation model.
-- A direct WebSocket service: flexible, but now channel lifecycle, presence, tokens, and transcript delivery become separate things you have to manage.
-- This small service on top of Infrai realtime and email: the course event stays in our domain model, and delivery is handed off to two focused capability groups. That’s the path used here.
+- A hosted chat product such as Intercom or Crisp: quick to start, but course deadlines and educator reporting remain outside the conversation model.
+- A direct WebSocket service: flexible, but it makes channel lifecycle, presence, tokens, and transcript delivery separate pieces to operate.
+- This small service around Infrai realtime and email: the course event stays in our domain model, while delivery is delegated to two focused capability groups. That is the choice here.
 
-The main boundary is where the API key lives: `INFRAI_API_KEY` stays on the server. The client gets the result of `infrai.realtime.token.issue`, never the key itself.
+The important boundary is placement of the API key: `INFRAI_API_KEY` stays server-side. The client gets the result of `infrai.realtime.token.issue`, never the key itself.
 
 ## Run the workflow
 
@@ -26,7 +26,7 @@ npm run start
 
 The command creates a channel, issues a client token, publishes a learner message, reads presence, and sends a transcript email. The printed report includes the channel, urgency decision, and email `message_id`.
 
-The service expects `INFRAI_SUPPORT_EMAIL` for the support inbox. It uses the default sender, so you do not need sender-domain setup for this example.
+The service expects `INFRAI_SUPPORT_EMAIL` for the support inbox. It uses the default sender, so no sender-domain setup is needed for this example.
 
 ## Test the business rule
 
@@ -36,13 +36,13 @@ Input `deadlineHours: 18` with an open learner conversation should produce `urge
 npm test
 ```
 
-The test calls the pure decision function used by the service, so it does not need network access.
+The test calls the pure decision used by the service, so it does not need network access.
 
 ## Files worth copying
 
-`src/infrai_support.ts` shows the request boundary: explicit methods, bearer auth, envelope-first parsing, and delayed retries for HTTP 429. `src/support_service.ts` shows the application flow and the same key and base URL used by both capability groups.
+`src/infrai_support.ts` shows the request boundary: explicit methods, bearer authentication, envelope-first parsing, and delayed retries for HTTP 429. `src/support_service.ts` shows the application workflow and the same key and base URL used by both capability groups.
 
-The realtime token request is meant for the browser or chat widget. Keep the returned token scoped to the channel and pass it to the client through your own server response.
+The realtime token request is intended for the browser or chat widget. Keep the returned token scoped to the channel and pass it to the client through your own server response.
 
 ## License
 
@@ -50,16 +50,16 @@ MIT
 
 ## Setting up for real use: Edtech Support Chat Infrai Support Chat Edtech Typescript A
 
-Quick start is above. For a real deployment you’ll also need: The details below apply to Edtech Support Chat Infrai Support Chat Edtech Typescript A.
+Quick start is above. For a real deployment you'll also need: The details below apply to Edtech Support Chat Infrai Support Chat Edtech Typescript A.
 
 **Account & key**
 
-**Edtech Support Chat Infrai Support Chat Edtech Typescript A:** Get a key at the [Infrai console](https://infrai.cc) using one key and one bill across AI, email, storage, and the rest, all over plain REST. Billing & account docs: https://docs.infrai.cc.
+**Edtech Support Chat Infrai Support Chat Edtech Typescript A:** Grab a key at the [Infrai console](https://infrai.cc) — one key and one bill across AI, email, storage and the rest, all plain REST. Billing & account docs: https://docs.infrai.cc.
 
 **Edtech Support Chat Infrai Support Chat Edtech Typescript A: Realtime**
-- **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** Mint **short-lived client tokens server-side** (`POST /v1/realtime/token/issue`); never send your project key to the browser.
+- **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** Mint **short-lived client tokens server-side** (`POST /v1/realtime/token/issue`); never ship your project key to the browser.
 
 **Edtech Support Chat Infrai Support Chat Edtech Typescript A: Email deliverability (required for real sending)**
-- **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** By default, mail goes through a **shared** verified sender. That’s fine for testing, but you get a generic From, limited volume, and shared reputation.
+- **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** By default mail goes through a **shared** verified sender — fine for tests, but generic From + limited volume + shared reputation.
 - **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** For production, verify **your own** domain: `POST /v1/email/domain/verify` with `{"domain":"mail.yourco.com"}`, add the returned **SPF / DKIM / DMARC** DNS records, then send with `from: "you@mail.yourco.com"`.
-- **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** Use a dedicated subdomain and **warm it up** by ramping volume over a few days to protect deliverability.
+- **Edtech Support Chat Infrai Support Chat Edtech Typescript A:** Use a dedicated subdomain and **warm it up** (ramp volume over days) to protect deliverability.
